@@ -1,0 +1,1154 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>גל המלך הגאון</title>
+  <meta name="description" content="גל המלך הגאון: חנות האפליקציות של גל. משחק חשבון, גיבורי על, ספורט ובריאות, ישר בדפדפן." />
+  <meta property="og:title" content="גל המלך הגאון" />
+  <meta property="og:description" content="גל המלך הגאון: חנות האפליקציות של גל. משחק חשבון, גיבורי על, ספורט ובריאות, ישר בדפדפן." />
+  <meta property="og:type" content="website" />
+  <link rel="canonical" href="https://moranovich.github.io/gal-hamelech-hagaon/" />
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>👑</text></svg>" />
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Heebo & Rubik for playful, crisp Hebrew UI -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;600;800;900&family=Rubik:wght@500;700;900&display=swap" rel="stylesheet" />
+
+  <style>
+    :root {
+      --font-main: 'Heebo', 'Rubik', sans-serif;
+    }
+    body {
+      font-family: var(--font-main);
+      background: radial-gradient(circle at top right, #1e1b4b, #0f172a 55%, #020617);
+      color: #f8fafc;
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    /* Animated glowing background orbs */
+    .bg-orb {
+      position: fixed;
+      border-radius: 9999px;
+      filter: blur(85px);
+      opacity: 0.28;
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    /* Glass card effect */
+    .glass-card {
+      background: rgba(30, 41, 59, 0.78);
+      backdrop-filter: blur(14px);
+      border: 1px solid rgba(148, 163, 184, 0.22);
+      transition: transform 0.22s ease, box-shadow 0.22s ease, border-color 0.22s ease;
+    }
+    .glass-card:hover {
+      border-color: rgba(167, 139, 250, 0.55);
+    }
+
+    /* Toast animation */
+    @keyframes slideInToast {
+      from { transform: translateY(-100%) scale(0.95); opacity: 0; }
+      to { transform: translateY(0) scale(1); opacity: 1; }
+    }
+    .toast-enter {
+      animation: slideInToast 0.3s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    /* Shake animation for battle hits / wrong answers */
+    @keyframes shake {
+      0%, 100% { transform: translateX(0); }
+      25% { transform: translateX(-8px); }
+      50% { transform: translateX(8px); }
+      75% { transform: translateX(-5px); }
+    }
+    .anim-shake { animation: shake 0.35s ease; }
+
+    /* Pop celebration animation */
+    @keyframes pop {
+      0% { transform: scale(1); }
+      50% { transform: scale(1.12); }
+      100% { transform: scale(1); }
+    }
+    .anim-pop { animation: pop 0.35s ease; }
+
+    /* Water cup fill wave */
+    .water-fill {
+      transition: height 0.4s cubic-bezier(0.22, 1, 0.36, 1);
+      background: linear-gradient(180deg, #38bdf8, #0284c7);
+    }
+
+    /* Confetti dots */
+    @keyframes confettiFall {
+      0% { transform: translateY(-20px) rotate(0deg); opacity: 1; }
+      100% { transform: translateY(180px) rotate(360deg); opacity: 0; }
+    }
+    .confetti-piece {
+      position: absolute;
+      width: 10px;
+      height: 10px;
+      border-radius: 3px;
+      animation: confettiFall 1.1s ease-out forwards;
+      pointer-events: none;
+    }
+
+    ::-webkit-scrollbar { width: 8px; height: 8px; }
+    ::-webkit-scrollbar-track { background: #0f172a; }
+    ::-webkit-scrollbar-thumb { background: #4f46e5; border-radius: 9999px; }
+  </style>
+</head>
+<body class="antialiased selection:bg-purple-500 selection:text-white">
+  <!-- Decorative glowing orbs -->
+  <div class="bg-orb w-96 h-96 bg-purple-600 -top-20 -right-20"></div>
+  <div class="bg-orb w-80 h-80 bg-cyan-500 bottom-10 -left-16"></div>
+  <div class="bg-orb w-72 h-72 bg-emerald-500 top-1/2 left-1/3"></div>
+
+  <!-- Toast Notification Container -->
+  <div id="toast-container" class="fixed top-4 left-4 right-4 z-[100] flex flex-col items-center gap-2 pointer-events-none"></div>
+
+  <!-- ================= STICKY HEADER ================= -->
+  <header class="sticky top-0 z-40 bg-slate-950/85 backdrop-blur-md border-b border-slate-800/80">
+    <div class="max-w-7xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+      <!-- Brand -->
+      <button onclick="openView('home')" class="flex items-center gap-3 text-right cursor-pointer group">
+        <div class="w-11 h-11 rounded-2xl bg-gradient-to-br from-cyan-400 via-indigo-500 to-purple-600 flex items-center justify-center text-2xl shadow-lg group-hover:scale-105 transition">
+          🚀
+        </div>
+        <div>
+          <h1 class="font-black text-lg sm:text-xl leading-tight text-white">גל המלך הגאון</h1>
+          <p class="text-xs font-bold text-cyan-300">חנות האפליקציות של גל — לשחק, ללמוד ולהתחזק!</p>
+        </div>
+      </button>
+
+      <!-- Cart & Wallet Preview -->
+      <div class="flex items-center gap-2">
+        <div class="px-3 py-1.5 rounded-xl bg-emerald-500/15 border border-emerald-400/40 text-emerald-300 text-xs sm:text-sm font-bold flex items-center gap-1.5">
+          <span>💰 קופה:</span>
+          <span id="header-wallet">0 ש"ח</span>
+        </div>
+        <button onclick="toggleCartModal(true)" class="px-3.5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs sm:text-sm font-bold flex items-center gap-1.5 shadow cursor-pointer transition">
+          <span>🛒 עגלה</span>
+          <span id="header-cart-count" class="px-1.5 py-0.5 rounded-full bg-amber-400 text-slate-950 text-[11px] font-black">0</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- ================= MAIN CONTENT ================= -->
+  <main class="relative z-10 max-w-7xl mx-auto px-4 py-6 sm:py-8 min-h-[calc(100vh-140px)]">
+
+    <!-- ================= VIEW 1: HOME ================= -->
+    <section id="view-home" class="space-y-8">
+      <!-- Hero Banner -->
+      <div class="rounded-3xl bg-gradient-to-l from-indigo-900/90 via-purple-900/80 to-slate-900/90 border border-purple-500/40 p-6 sm:p-8 shadow-xl text-center sm:text-right">
+        <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-amber-400/20 border border-amber-400/40 text-amber-300 text-xs font-black mb-3">
+          ✨ 4 אפליקציות שאפשר ממש לשחק ולהשתמש בהן עכשיו!
+        </div>
+        <h2 class="text-3xl sm:text-4xl font-black text-white leading-tight mb-2">
+          ברוכים הבאים ל<span class="text-transparent bg-clip-text bg-gradient-to-r from-cyan-300 via-purple-300 to-amber-300">גל המלך הגאון</span> 🎉
+        </h2>
+        <p class="text-slate-200 text-sm sm:text-base max-w-2xl">
+          בחרו אחת מ-4 האפליקציות של גל כדי <strong>להיכנס ישר למשחק ולשימוש</strong>, או הוסיפו אותן לעגלה כדי לתמוך בגל!
+        </p>
+      </div>
+
+      <!-- 4 App Cards Grid (Apps 1, 2, 4, 5 ONLY) -->
+      <div class="grid sm:grid-cols-2 lg:grid-cols-2 gap-6">
+        <!-- App 1: Math -->
+        <article class="glass-card rounded-3xl overflow-hidden flex flex-col shadow-xl">
+          <div class="h-32 bg-gradient-to-br from-blue-600 to-cyan-500 p-5 flex items-center justify-between relative">
+            <span class="px-3 py-1 rounded-full bg-slate-950/60 text-white text-xs font-black border border-white/25">אפליקציה 1</span>
+            <span class="text-6xl drop-shadow-lg">🧮</span>
+            <span class="px-3 py-1 rounded-full bg-slate-950/75 text-cyan-200 text-sm font-black">10 ש"ח</span>
+          </div>
+          <div class="p-6 flex-1 flex flex-col gap-3">
+            <h3 class="text-2xl font-black text-white">אפליקציית תרגולים בחשבון</h3>
+            <p class="text-slate-300 text-sm flex-1">
+              משחק חשבון מלא עם רמות קושי (קל / בינוני / מאתגר), חיבור, חיסור, כפל ומעורב, רצף הצלחות, ניקוד ועליית שלב!
+            </p>
+            <div class="flex flex-wrap gap-3 pt-2">
+              <button onclick="openView('math')" class="flex-1 py-3 px-4 rounded-2xl bg-gradient-to-r from-cyan-500 to-blue-600 hover:from-cyan-400 hover:to-blue-500 text-white font-black text-sm sm:text-base shadow-lg cursor-pointer transition active:scale-[0.98]">
+                🎮 כניסה לשימוש / משחק
+              </button>
+              <button onclick="addToCart('math', 'אפליקציית תרגולים בחשבון', 10, '🧮')" class="py-3 px-4 rounded-2xl bg-slate-800 hover:bg-slate-700 border border-slate-600 text-amber-300 font-bold text-sm cursor-pointer transition">
+                + הוסף לעגלה
+              </button>
+            </div>
+          </div>
+        </article>
+
+        <!-- App 2: Superhero -->
+        <article class="glass-card rounded-3xl overflow-hidden flex flex-col shadow-xl">
+          <div class="h-32 bg-gradient-to-br from-purple-600 to-pink-500 p-5 flex items-center justify-between relative">
+            <span class="px-3 py-1 rounded-full bg-slate-950/60 text-white text-xs font-black border border-white/25">אפליקציה 2</span>
+            <span class="text-6xl drop-shadow-lg">🦸‍♂️</span>
+            <span class="px-3 py-1 rounded-full bg-slate-950/75 text-pink-200 text-sm font-black">15 ש"ח</span>
+          </div>
+          <div class="p-6 flex-1 flex flex-col gap-3">
+            <h3 class="text-2xl font-black text-white">אפליקציית גיבורי על</h3>
+            <p class="text-slate-300 text-sm flex-1">
+              בנו גיבור על משלכם עם שם, צבע, אווטאר וכוחות על, שמרו אותו בגלריה, והילחמו איתו ב<strong>קרב כוחות</strong> נגד רובוט ידידותי!
+            </p>
+            <div class="flex flex-wrap gap-3 pt-2">
+              <button onclick="openView('hero')" class="flex-1 py-3 px-4 rounded-2xl bg-gradient-to-r from-purple-500 to-pink-600 hover:from-purple-400 hover:to-pink-500 text-white font-black text-sm sm:text-base shadow-lg cursor-pointer transition active:scale-[0.98]">
+                ⚡ כניסה לשימוש / משחק
+              </button>
+              <button onclick="addToCart('hero', 'אפליקציית גיבורי על', 15, '🦸‍♂️')" class="py-3 px-4 rounded-2xl bg-slate-800 hover:bg-slate-700 border border-slate-600 text-amber-300 font-bold text-sm cursor-pointer transition">
+                + הוסף לעגלה
+              </button>
+            </div>
+          </div>
+        </article>
+
+        <!-- App 4: Sports -->
+        <article class="glass-card rounded-3xl overflow-hidden flex flex-col shadow-xl">
+          <div class="h-32 bg-gradient-to-br from-orange-500 to-amber-500 p-5 flex items-center justify-between relative">
+            <span class="px-3 py-1 rounded-full bg-slate-950/60 text-white text-xs font-black border border-white/25">אפליקציה 4</span>
+            <span class="text-6xl drop-shadow-lg">⚽</span>
+            <span class="px-3 py-1 rounded-full bg-slate-950/75 text-amber-200 text-sm font-black">25 ש"ח</span>
+          </div>
+          <div class="p-6 flex-1 flex flex-col gap-3">
+            <h3 class="text-2xl font-black text-white">אפליקציה שעוזרת בספורט</h3>
+            <p class="text-slate-300 text-sm flex-1">
+              מאמן כושר אישי! טיימר ספירה לאחור (התחל / השהה / אפס), תרגילים לבחירה, צ'קליסט יומי ואיסוף כוכבים!
+            </p>
+            <div class="flex flex-wrap gap-3 pt-2">
+              <button onclick="openView('sports')" class="flex-1 py-3 px-4 rounded-2xl bg-gradient-to-r from-orange-500 to-amber-500 hover:from-orange-400 hover:to-amber-400 text-slate-950 font-black text-sm sm:text-base shadow-lg cursor-pointer transition active:scale-[0.98]">
+                🏃 כניסה לשימוש / משחק
+              </button>
+              <button onclick="addToCart('sports', 'אפליקציה שעוזרת בספורט', 25, '⚽')" class="py-3 px-4 rounded-2xl bg-slate-800 hover:bg-slate-700 border border-slate-600 text-amber-300 font-bold text-sm cursor-pointer transition">
+                + הוסף לעגלה
+              </button>
+            </div>
+          </div>
+        </article>
+
+        <!-- App 5: Health -->
+        <article class="glass-card rounded-3xl overflow-hidden flex flex-col shadow-xl">
+          <div class="h-32 bg-gradient-to-br from-emerald-500 to-teal-500 p-5 flex items-center justify-between relative">
+            <span class="px-3 py-1 rounded-full bg-slate-950/60 text-white text-xs font-black border border-white/25">אפליקציה 5</span>
+            <span class="text-6xl drop-shadow-lg">🥗</span>
+            <span class="px-3 py-1 rounded-full bg-slate-950/75 text-emerald-200 text-sm font-black">15 ש"ח</span>
+          </div>
+          <div class="p-6 flex-1 flex flex-col gap-3">
+            <h3 class="text-2xl font-black text-white">אפליקציה לירידה במשקל / בריאות</h3>
+            <p class="text-slate-300 text-sm flex-1">
+              מעקב יומי כיפי: 8 כוסות מים עם אנימציה, מד צעדים (+500 / +1000 / מותאם אישית) ורשימת אוכל בריא עם נקודות בריאות!
+            </p>
+            <div class="flex flex-wrap gap-3 pt-2">
+              <button onclick="openView('health')" class="flex-1 py-3 px-4 rounded-2xl bg-gradient-to-r from-emerald-500 to-teal-500 hover:from-emerald-400 hover:to-teal-400 text-slate-950 font-black text-sm sm:text-base shadow-lg cursor-pointer transition active:scale-[0.98]">
+                💧 כניסה לשימוש / משחק
+              </button>
+              <button onclick="addToCart('health', 'אפליקציה לירידה במשקל / בריאות', 15, '🥗')" class="py-3 px-4 rounded-2xl bg-slate-800 hover:bg-slate-700 border border-slate-600 text-amber-300 font-bold text-sm cursor-pointer transition">
+                + הוסף לעגלה
+              </button>
+            </div>
+          </div>
+        </article>
+      </div>
+
+      <!-- Friendly Note at Bottom -->
+      <div class="rounded-2xl bg-slate-900/70 border border-dashed border-purple-400/50 p-4 text-center">
+        <p class="text-purple-200 font-bold text-sm sm:text-base">
+          🚀 עוד אפליקציות בקרוב — גל יוצר אותן בעצמו!
+        </p>
+      </div>
+    </section>
+
+    <!-- ================= VIEW 2: MATH APP (1) ================= -->
+    <section id="view-math" class="hidden space-y-6">
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <button onclick="openView('home')" class="px-4 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-600 text-white font-bold text-sm cursor-pointer transition">
+          ← חזרה לדף הבית
+        </button>
+        <h2 class="text-2xl sm:text-3xl font-black text-cyan-300">🧮 אפליקציית תרגולים בחשבון</h2>
+        <span class="px-3 py-1 rounded-full bg-cyan-500/20 border border-cyan-400/40 text-cyan-200 text-xs font-black">10 ש"ח</span>
+      </div>
+
+      <!-- Scoreboard -->
+      <div class="grid grid-cols-3 gap-3 sm:gap-4">
+        <div class="glass-card rounded-2xl p-4 text-center">
+          <p class="text-xs text-slate-300 font-bold">ניקוד</p>
+          <p id="math-score" class="text-2xl sm:text-3xl font-black text-emerald-400">0</p>
+        </div>
+        <div class="glass-card rounded-2xl p-4 text-center">
+          <p class="text-xs text-slate-300 font-bold">רצף הצלחות 🔥</p>
+          <p id="math-streak" class="text-2xl sm:text-3xl font-black text-amber-400">0</p>
+        </div>
+        <div class="glass-card rounded-2xl p-4 text-center">
+          <p class="text-xs text-slate-300 font-bold">שלב ⭐</p>
+          <p id="math-level" class="text-2xl sm:text-3xl font-black text-purple-300">1</p>
+        </div>
+      </div>
+
+      <!-- Settings -->
+      <div class="glass-card rounded-3xl p-5 grid sm:grid-cols-2 gap-4">
+        <div>
+          <p class="text-xs font-bold text-slate-300 mb-2">בחר רמת קושי:</p>
+          <div class="flex flex-wrap gap-2">
+            <button onclick="setMathDiff('easy')" id="diff-easy" class="px-4 py-2 rounded-xl font-bold text-sm bg-cyan-600 text-white cursor-pointer">קל</button>
+            <button onclick="setMathDiff('medium')" id="diff-medium" class="px-4 py-2 rounded-xl font-bold text-sm bg-slate-800 text-slate-300 cursor-pointer">בינוני</button>
+            <button onclick="setMathDiff('hard')" id="diff-hard" class="px-4 py-2 rounded-xl font-bold text-sm bg-slate-800 text-slate-300 cursor-pointer">מאתגר</button>
+          </div>
+        </div>
+        <div>
+          <p class="text-xs font-bold text-slate-300 mb-2">בחר פעולה:</p>
+          <div class="flex flex-wrap gap-2">
+            <button onclick="setMathOp('add')" id="op-add" class="px-3.5 py-2 rounded-xl font-bold text-sm bg-indigo-600 text-white cursor-pointer">חיבור (+)</button>
+            <button onclick="setMathOp('sub')" id="op-sub" class="px-3.5 py-2 rounded-xl font-bold text-sm bg-slate-800 text-slate-300 cursor-pointer">חיסור (−)</button>
+            <button onclick="setMathOp('mul')" id="op-mul" class="px-3.5 py-2 rounded-xl font-bold text-sm bg-slate-800 text-slate-300 cursor-pointer">כפל (×)</button>
+            <button onclick="setMathOp('mix')" id="op-mix" class="px-3.5 py-2 rounded-xl font-bold text-sm bg-slate-800 text-slate-300 cursor-pointer">מעורב</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Game Arena -->
+      <div id="math-arena" class="relative overflow-hidden glass-card rounded-3xl p-6 sm:p-10 text-center space-y-6 border-cyan-500/40">
+        <p class="text-sm font-bold text-slate-300">כמה שווה התרגיל הבא?</p>
+        <div id="math-question" dir="ltr" class="text-5xl sm:text-6xl font-black text-white tracking-wider drop-shadow-lg">
+          4 + 5 = ?
+        </div>
+
+        <!-- Multiple choice options -->
+        <div id="math-choices" class="grid grid-cols-2 sm:grid-cols-4 gap-3 max-w-2xl mx-auto"></div>
+
+        <!-- Feedback -->
+        <p id="math-feedback" class="text-lg font-black min-h-[28px]"></p>
+
+        <button onclick="generateMathQuestion()" class="px-6 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-600 text-slate-200 font-bold text-sm cursor-pointer">
+          🔄 תרגיל חדש
+        </button>
+      </div>
+    </section>
+
+    <!-- ================= VIEW 3: SUPERHERO APP (2) ================= -->
+    <section id="view-hero" class="hidden space-y-6">
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <button onclick="openView('home')" class="px-4 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-600 text-white font-bold text-sm cursor-pointer transition">
+          ← חזרה לדף הבית
+        </button>
+        <h2 class="text-2xl sm:text-3xl font-black text-pink-300">🦸‍♂️ אפליקציית גיבורי על</h2>
+        <span class="px-3 py-1 rounded-full bg-pink-500/20 border border-pink-400/40 text-pink-200 text-xs font-black">15 ש"ח</span>
+      </div>
+
+      <div class="grid lg:grid-cols-2 gap-6">
+        <!-- Creator Form -->
+        <div class="glass-card rounded-3xl p-6 space-y-4">
+          <h3 class="text-xl font-black text-white">🎨 צור את גיבור העל שלך!</h3>
+
+          <div>
+            <label class="block text-xs font-bold text-slate-300 mb-1.5">שם הגיבור:</label>
+            <input id="hero-name-input" type="text" placeholder="למשל: קפטן גל הברק" class="w-full px-4 py-3 rounded-xl bg-slate-900 border border-slate-700 focus:border-pink-400 focus:outline-none text-white font-bold" />
+          </div>
+
+          <div>
+            <p class="text-xs font-bold text-slate-300 mb-1.5">בחר סמל / אווטאר:</p>
+            <div id="hero-avatars" class="flex flex-wrap gap-2"></div>
+          </div>
+
+          <div>
+            <p class="text-xs font-bold text-slate-300 mb-1.5">בחר צבע חליפה:</p>
+            <div id="hero-colors" class="flex flex-wrap gap-2.5"></div>
+          </div>
+
+          <div>
+            <p class="text-xs font-bold text-slate-300 mb-1.5">בחר כוחות על (עד 3):</p>
+            <div id="hero-powers" class="flex flex-wrap gap-2"></div>
+          </div>
+
+          <button onclick="saveHero()" class="w-full py-3.5 rounded-2xl bg-gradient-to-r from-purple-600 to-pink-600 hover:from-purple-500 hover:to-pink-500 text-white font-black text-base shadow-lg cursor-pointer transition">
+            💾 שמור גיבור לגלריה!
+          </button>
+        </div>
+
+        <!-- Saved Heroes & Battle Arena -->
+        <div class="space-y-5">
+          <!-- Saved List -->
+          <div class="glass-card rounded-3xl p-5 space-y-3">
+            <h3 class="text-lg font-black text-white">🏆 הגיבורים השמורים שלי</h3>
+            <div id="saved-heroes-list" class="space-y-2.5 max-h-56 overflow-y-auto pl-1"></div>
+          </div>
+
+          <!-- Mini Battle Game -->
+          <div class="glass-card rounded-3xl p-5 space-y-4 border-pink-500/40">
+            <div class="flex items-center justify-between">
+              <h3 class="text-lg font-black text-amber-300">⚔️ קרב כוחות נגד הרובוט!</h3>
+              <button onclick="resetBattle()" class="text-xs px-3 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 font-bold cursor-pointer">
+                קרב חדש
+              </button>
+            </div>
+
+            <div class="grid grid-cols-2 gap-4 items-center text-center">
+              <!-- Player Hero -->
+              <div id="battle-hero-card" class="bg-slate-900/90 rounded-2xl p-3 border border-cyan-500/40 space-y-2">
+                <div id="battle-hero-icon" class="text-5xl">🦸‍♂️</div>
+                <p id="battle-hero-name" class="font-black text-sm text-white truncate">גיבור העל</p>
+                <div class="w-full h-3 bg-slate-800 rounded-full overflow-hidden">
+                  <div id="battle-hero-hp" class="h-full bg-emerald-400 transition-all duration-300" style="width:100%"></div>
+                </div>
+                <p id="battle-hero-hp-text" class="text-xs font-bold text-emerald-300">100 / 100</p>
+              </div>
+
+              <!-- Friendly Robot Villain -->
+              <div id="battle-robot-card" class="bg-slate-900/90 rounded-2xl p-3 border border-rose-500/40 space-y-2">
+                <div class="text-5xl">🤖</div>
+                <p class="font-black text-sm text-rose-300">רובוט-מגה</p>
+                <div class="w-full h-3 bg-slate-800 rounded-full overflow-hidden">
+                  <div id="battle-robot-hp" class="h-full bg-rose-500 transition-all duration-300" style="width:100%"></div>
+                </div>
+                <p id="battle-robot-hp-text" class="text-xs font-bold text-rose-300">100 / 100</p>
+              </div>
+            </div>
+
+            <p id="battle-log" class="text-center text-sm font-bold text-cyan-200 min-h-[24px]">
+              בחר גיבור מהרשימה ולחץ "התקפת כוח!"
+            </p>
+
+            <button id="battle-attack-btn" onclick="attackRobot()" class="w-full py-3 rounded-2xl bg-gradient-to-r from-amber-500 to-rose-500 hover:from-amber-400 hover:to-rose-400 text-slate-950 font-black text-base shadow-lg cursor-pointer transition active:scale-[0.98]">
+              💥 התקפת כוח!
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= VIEW 4: SPORTS APP (4) ================= -->
+    <section id="view-sports" class="hidden space-y-6">
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <button onclick="openView('home')" class="px-4 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-600 text-white font-bold text-sm cursor-pointer transition">
+          ← חזרה לדף הבית
+        </button>
+        <h2 class="text-2xl sm:text-3xl font-black text-amber-300">⚽ אפליקציה שעוזרת בספורט</h2>
+        <span class="px-3 py-1 rounded-full bg-amber-500/20 border border-amber-400/40 text-amber-200 text-xs font-black">25 ש"ח</span>
+      </div>
+
+      <div class="grid lg:grid-cols-2 gap-6">
+        <!-- Countdown Timer -->
+        <div class="glass-card rounded-3xl p-6 text-center space-y-5 border-amber-500/40">
+          <h3 class="text-xl font-black text-white">⏱️ טיימר אימון חכם</h3>
+          <div>
+            <p class="text-xs font-bold text-slate-300 mb-2">בחר תרגיל לאימון:</p>
+            <select id="sports-exercise-select" onchange="selectSportsExercise()" class="w-full max-w-xs mx-auto px-4 py-2.5 rounded-xl bg-slate-900 border border-slate-700 text-white font-bold">
+              <option value="קפיצות במקום|30">קפיצות במקום (30 שניות)</option>
+              <option value="ריצה במקום|45">ריצה במקום (45 שניות)</option>
+              <option value="שכיבות שמיכה|25">שכיבות שמיכה (25 שניות)</option>
+              <option value="כפיפות בטן|30">כפיפות בטן (30 שניות)</option>
+              <option value="מתיחות|40">מתיחות (40 שניות)</option>
+            </select>
+          </div>
+
+          <div class="w-44 h-44 mx-auto rounded-full border-8 border-amber-400/40 bg-slate-900/90 flex flex-col items-center justify-center shadow-inner">
+            <span id="timer-display" class="text-5xl font-black font-mono text-amber-300">00:30</span>
+            <span id="timer-exercise-label" class="text-xs font-bold text-slate-300 mt-1">קפיצות במקום</span>
+          </div>
+
+          <div class="flex justify-center gap-3">
+            <button onclick="startWorkoutTimer()" class="px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-black text-sm cursor-pointer">
+              ▶️ התחל
+            </button>
+            <button onclick="pauseWorkoutTimer()" class="px-5 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-black text-sm cursor-pointer">
+              ⏸ השהה
+            </button>
+            <button onclick="resetWorkoutTimer()" class="px-5 py-2.5 rounded-xl bg-slate-700 hover:bg-slate-600 text-white font-black text-sm cursor-pointer">
+              🔄 אפס
+            </button>
+          </div>
+        </div>
+
+        <!-- Daily Exercise Checklist -->
+        <div class="glass-card rounded-3xl p-6 space-y-4">
+          <div class="flex items-center justify-between">
+            <h3 class="text-xl font-black text-white">📋 רשימת תרגילים יומית</h3>
+            <span id="sports-stars-badge" class="px-3 py-1 rounded-full bg-amber-400/20 text-amber-300 font-black text-sm">
+              ⭐ 0 כוכבים
+            </span>
+          </div>
+
+          <div class="space-y-1.5">
+            <div class="flex justify-between text-xs font-bold text-slate-300">
+              <span>התקדמות האימון היום</span>
+              <span id="sports-progress-text">0 / 5</span>
+            </div>
+            <div class="w-full h-3 bg-slate-800 rounded-full overflow-hidden">
+              <div id="sports-progress-bar" class="h-full bg-gradient-to-r from-orange-400 to-emerald-400 transition-all duration-300" style="width:0%"></div>
+            </div>
+          </div>
+
+          <div id="sports-checklist" class="space-y-2.5 pt-2"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= VIEW 5: HEALTH APP (5) ================= -->
+    <section id="view-health" class="hidden space-y-6">
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <button onclick="openView('home')" class="px-4 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-600 text-white font-bold text-sm cursor-pointer transition">
+          ← חזרה לדף הבית
+        </button>
+        <h2 class="text-2xl sm:text-3xl font-black text-emerald-300">🥗 אפליקציה לירידה במשקל / בריאות</h2>
+        <span class="px-3 py-1 rounded-full bg-emerald-500/20 border border-emerald-400/40 text-emerald-200 text-xs font-black">15 ש"ח</span>
+      </div>
+
+      <!-- Health Points Banner -->
+      <div class="glass-card rounded-2xl p-4 flex flex-wrap items-center justify-between gap-3 border-emerald-500/40">
+        <p class="font-bold text-white">🌟 נקודות הבריאות שלך להיום:</p>
+        <span id="health-points-total" class="text-2xl font-black text-emerald-400">0 נקודות</span>
+      </div>
+
+      <div class="grid lg:grid-cols-2 gap-6">
+        <!-- Water Cup Tracker -->
+        <div class="glass-card rounded-3xl p-6 space-y-4">
+          <div class="flex items-center justify-between">
+            <h3 class="text-xl font-black text-cyan-300">💧 מעקב שתיית מים (8 כוסות)</h3>
+            <span id="water-count-text" class="text-sm font-black text-white">0 / 8</span>
+          </div>
+
+          <div id="water-cups-grid" class="grid grid-cols-4 gap-3 pt-2"></div>
+
+          <div class="flex justify-center gap-3 pt-2">
+            <button onclick="changeWater(1)" class="px-5 py-2.5 rounded-xl bg-cyan-600 hover:bg-cyan-500 text-white font-black text-sm cursor-pointer">
+              + כוס מים
+            </button>
+            <button onclick="changeWater(-1)" class="px-5 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-600 text-slate-200 font-bold text-sm cursor-pointer">
+              − הסר כוס
+            </button>
+          </div>
+        </div>
+
+        <!-- Step Counter Simulator -->
+        <div class="glass-card rounded-3xl p-6 space-y-4">
+          <div class="flex items-center justify-between">
+            <h3 class="text-xl font-black text-emerald-300">👟 מד צעדים יומי</h3>
+            <span class="text-xs font-bold text-slate-300">יעד: 8,000 צעדים</span>
+          </div>
+
+          <div class="text-center py-2">
+            <p id="steps-total" class="text-5xl font-black text-white">0</p>
+            <p class="text-xs font-bold text-emerald-300 mt-1">צעדים היום</p>
+          </div>
+
+          <div class="w-full h-3.5 bg-slate-800 rounded-full overflow-hidden">
+            <div id="steps-progress-bar" class="h-full bg-gradient-to-r from-cyan-400 to-emerald-400 transition-all duration-300" style="width:0%"></div>
+          </div>
+
+          <div class="flex flex-wrap justify-center gap-2 pt-2">
+            <button onclick="addSteps(500)" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-sm cursor-pointer">+500</button>
+            <button onclick="addSteps(1000)" class="px-4 py-2 rounded-xl bg-teal-600 hover:bg-teal-500 text-white font-bold text-sm cursor-pointer">+1,000</button>
+            <input id="custom-steps-input" type="number" min="1" placeholder="כמה?" class="w-24 px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 text-white text-sm text-center" />
+            <button onclick="addCustomSteps()" class="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white font-bold text-sm cursor-pointer">הוסף</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Healthy Food Choices Checklist -->
+      <div class="glass-card rounded-3xl p-6 space-y-4">
+        <h3 class="text-xl font-black text-white">🍎 בחירות אוכל בריא להיום (+10 נקודות לכל סימון!)</h3>
+        <div id="health-food-list" class="grid sm:grid-cols-2 lg:grid-cols-3 gap-3"></div>
+      </div>
+    </section>
+  </main>
+
+  <!-- ================= CART MODAL ================= -->
+  <div id="cart-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/80 backdrop-blur-sm">
+    <div class="bg-slate-900 border-2 border-indigo-500/50 rounded-3xl w-full max-w-md p-6 space-y-4 shadow-2xl">
+      <div class="flex items-center justify-between">
+        <h3 class="text-xl font-black text-white">🛒 העגלה שלי</h3>
+        <button onclick="toggleCartModal(false)" class="w-8 h-8 rounded-full bg-slate-800 text-slate-300 font-bold cursor-pointer">✕</button>
+      </div>
+      <div id="cart-items-container" class="space-y-2.5 max-h-60 overflow-y-auto"></div>
+      <div class="pt-3 border-t border-slate-800 flex items-center justify-between">
+        <span class="font-bold text-slate-300">סה"כ לתשלום:</span>
+        <span id="cart-total-price" class="text-2xl font-black text-amber-300">0 ש"ח</span>
+      </div>
+      <button onclick="checkoutCart()" class="w-full py-3.5 rounded-2xl bg-gradient-to-r from-emerald-500 to-teal-500 hover:from-emerald-400 hover:to-teal-400 text-slate-950 font-black text-base cursor-pointer transition">
+        ✅ שלם והעבר לקופה של גל!
+      </button>
+    </div>
+  </div>
+
+  <!-- Footer -->
+  <footer class="relative z-10 border-t border-slate-800/80 py-4 px-4 text-center text-xs text-slate-400">
+    גל המלך הגאון 🚀 | עוד אפליקציות בקרוב — גל יוצר אותן בעצמו!
+  </footer>
+
+  <!-- ================= JAVASCRIPT LOGIC ================= -->
+  <script>
+    const STORAGE_KEY = 'gal_seller_apps_v2';
+
+    const HERO_AVATAR_OPTIONS = ['🦸‍♂️', '🦸‍♀️', '🥷', '⚡', '🐉', '🦁', '🚀', '🛡️'];
+    const HERO_COLOR_OPTIONS = [
+      { id: 'blue', name: 'כחול', class: 'from-blue-600 to-cyan-500', hex: '#2563eb' },
+      { id: 'purple', name: 'סגול', class: 'from-purple-600 to-pink-500', hex: '#9333ea' },
+      { id: 'red', name: 'אדום', class: 'from-rose-600 to-orange-500', hex: '#e11d48' },
+      { id: 'emerald', name: 'ירוק', class: 'from-emerald-600 to-teal-500', hex: '#059669' },
+      { id: 'amber', name: 'זהב', class: 'from-amber-500 to-yellow-400', hex: '#f59e0b' }
+    ];
+    const HERO_POWER_OPTIONS = ['תעופה', 'כוח על', 'מהירות', 'לייזר', 'היעלמות', 'שדה כוח'];
+
+    const DEFAULT_SPORTS_EXERCISES = [
+      { id: 's1', name: 'קפיצות במקום', done: false },
+      { id: 's2', name: 'ריצה במקום', done: false },
+      { id: 's3', name: 'שכיבות שמיכה', done: false },
+      { id: 's4', name: 'כפיפות בטן', done: false },
+      { id: 's5', name: 'מתיחות', done: false }
+    ];
+
+    const DEFAULT_FOODS = [
+      { id: 'f1', name: 'פירות', emoji: '🍎', done: false },
+      { id: 'f2', name: 'ירקות', emoji: '🥦', done: false },
+      { id: 'f3', name: 'ארוחת בוקר בריאה', emoji: '🥣', done: false },
+      { id: 'f4', name: 'חלבון', emoji: '🥚', done: false },
+      { id: 'f5', name: 'ללא ממתקים מיותרים', emoji: '🚫🍬', done: false }
+    ];
+
+    // Load persisted state
+    let state = loadState();
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const p = JSON.parse(raw);
+          return {
+            wallet: Number(p.wallet) || 0,
+            cart: Array.isArray(p.cart) ? p.cart : [],
+            math: p.math || { score: 0, streak: 0, level: 1, diff: 'easy', op: 'add' },
+            heroes: Array.isArray(p.heroes) ? p.heroes : [
+              { id: 'h-default', name: 'גל הברק', avatar: '⚡', color: HERO_COLOR_OPTIONS[0], powers: ['תעופה', 'מהירות', 'לייזר'] }
+            ],
+            sports: Array.isArray(p.sports) ? p.sports : DEFAULT_SPORTS_EXERCISES,
+            health: p.health || { water: 0, steps: 0, foods: DEFAULT_FOODS }
+          };
+        }
+      } catch (e) {}
+      return {
+        wallet: 0,
+        cart: [],
+        math: { score: 0, streak: 0, level: 1, diff: 'easy', op: 'add' },
+        heroes: [
+          { id: 'h-default', name: 'גל הברק', avatar: '⚡', color: HERO_COLOR_OPTIONS[0], powers: ['תעופה', 'מהירות', 'לייזר'] }
+        ],
+        sports: JSON.parse(JSON.stringify(DEFAULT_SPORTS_EXERCISES)),
+        health: { water: 0, steps: 0, foods: JSON.parse(JSON.stringify(DEFAULT_FOODS)) }
+      };
+    }
+
+    function saveState() {
+      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
+    }
+
+    // ---------- TOAST ----------
+    function showToast(text, type = 'success') {
+      const container = document.getElementById('toast-container');
+      const el = document.createElement('div');
+      const colors = {
+        success: 'bg-emerald-600/95 border-emerald-300 text-white',
+        gold: 'bg-amber-500/95 border-yellow-200 text-slate-950 font-black',
+        error: 'bg-rose-600/95 border-rose-300 text-white'
+      };
+      el.className = `toast-enter pointer-events-auto max-w-lg w-full px-4 py-3 rounded-2xl border-2 shadow-2xl text-sm font-bold text-center ${colors[type] || colors.success}`;
+      el.textContent = text;
+      container.appendChild(el);
+      setTimeout(() => {
+        el.style.opacity = '0';
+        el.style.transition = 'opacity 0.3s ease';
+        setTimeout(() => el.remove(), 300);
+      }, 3200);
+    }
+
+    // ---------- NAVIGATION ----------
+    function openView(viewName) {
+      ['home', 'math', 'hero', 'sports', 'health'].forEach(v => {
+        document.getElementById(`view-${v}`).classList.toggle('hidden', v !== viewName);
+      });
+      if (viewName !== 'sports') pauseWorkoutTimer();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    // ---------- CART & WALLET ----------
+    function updateHeaderStats() {
+      document.getElementById('header-wallet').textContent = `${state.wallet} ש"ח`;
+      document.getElementById('header-cart-count').textContent = state.cart.length;
+    }
+
+    function addToCart(id, title, price, emoji) {
+      state.cart.push({ uid: Date.now() + Math.random(), id, title, price, emoji });
+      saveState();
+      updateHeaderStats();
+      showToast(`🛒 "${title}" נוסף לעגלה (${price} ש"ח)!`, 'gold');
+    }
+
+    function removeFromCart(uid) {
+      state.cart = state.cart.filter(i => i.uid !== uid);
+      saveState();
+      updateHeaderStats();
+      renderCartModal();
+    }
+
+    function toggleCartModal(show) {
+      const modal = document.getElementById('cart-modal');
+      if (show) {
+        renderCartModal();
+        modal.classList.remove('hidden');
+        modal.classList.add('flex');
+      } else {
+        modal.classList.add('hidden');
+        modal.classList.remove('flex');
+      }
+    }
+
+    function renderCartModal() {
+      const container = document.getElementById('cart-items-container');
+      const total = state.cart.reduce((sum, i) => sum + i.price, 0);
+      document.getElementById('cart-total-price').textContent = `${total} ש"ח`;
+      if (state.cart.length === 0) {
+        container.innerHTML = `<p class="text-center text-slate-400 text-sm py-6">העגלה ריקה כרגע. הוסיפו אפליקציות מדף הבית!</p>`;
+        return;
+      }
+      container.innerHTML = state.cart.map(item => `
+        <div class="flex items-center justify-between bg-slate-800 rounded-xl p-3">
+          <div class="flex items-center gap-2">
+            <span class="text-2xl">${item.emoji}</span>
+            <div>
+              <p class="text-sm font-bold text-white">${item.title}</p>
+              <p class="text-xs text-cyan-300 font-bold">${item.price} ש"ח</p>
+            </div>
+          </div>
+          <button onclick="removeFromCart(${item.uid})" class="text-xs text-rose-300 hover:text-rose-200 font-bold cursor-pointer">הסר</button>
+        </div>
+      `).join('');
+    }
+
+    function checkoutCart() {
+      if (state.cart.length === 0) return;
+      const total = state.cart.reduce((sum, i) => sum + i.price, 0);
+      state.wallet += total;
+      state.cart = [];
+      saveState();
+      updateHeaderStats();
+      toggleCartModal(false);
+      showToast(`🎉 תודה! ${total} ש"ח נוספו לקופה של גל!`, 'success');
+    }
+
+    // ---------- APP 1: MATH GAME ----------
+    let currentAnswer = 0;
+
+    function updateMathUI() {
+      document.getElementById('math-score').textContent = state.math.score;
+      document.getElementById('math-streak').textContent = state.math.streak;
+      document.getElementById('math-level').textContent = state.math.level;
+
+      ['easy', 'medium', 'hard'].forEach(d => {
+        document.getElementById(`diff-${d}`).className =
+          state.math.diff === d
+            ? 'px-4 py-2 rounded-xl font-bold text-sm bg-cyan-600 text-white cursor-pointer'
+            : 'px-4 py-2 rounded-xl font-bold text-sm bg-slate-800 text-slate-300 cursor-pointer';
+      });
+      ['add', 'sub', 'mul', 'mix'].forEach(o => {
+        document.getElementById(`op-${o}`).className =
+          state.math.op === o
+            ? 'px-3.5 py-2 rounded-xl font-bold text-sm bg-indigo-600 text-white cursor-pointer'
+            : 'px-3.5 py-2 rounded-xl font-bold text-sm bg-slate-800 text-slate-300 cursor-pointer';
+      });
+    }
+
+    function setMathDiff(diff) { state.math.diff = diff; saveState(); updateMathUI(); generateMathQuestion(); }
+    function setMathOp(op) { state.math.op = op; saveState(); updateMathUI(); generateMathQuestion(); }
+
+    function generateMathQuestion() {
+      const maxNum = state.math.diff === 'easy' ? 10 : state.math.diff === 'medium' ? 25 : 50;
+      const ops = ['add', 'sub', 'mul'];
+      const chosenOp = state.math.op === 'mix' ? ops[Math.floor(Math.random() * ops.length)] : state.math.op;
+
+      let a = Math.floor(Math.random() * maxNum) + 1;
+      let b = Math.floor(Math.random() * maxNum) + 1;
+      let symbol = '+';
+
+      if (chosenOp === 'add') {
+        symbol = '+';
+        currentAnswer = a + b;
+      } else if (chosenOp === 'sub') {
+        if (b > a) [a, b] = [b, a];
+        symbol = '−';
+        currentAnswer = a - b;
+      } else {
+        a = Math.floor(Math.random() * (state.math.diff === 'easy' ? 6 : 12)) + 1;
+        b = Math.floor(Math.random() * (state.math.diff === 'easy' ? 6 : 12)) + 1;
+        symbol = '×';
+        currentAnswer = a * b;
+      }
+
+      document.getElementById('math-question').textContent = `${a} ${symbol} ${b} = ?`;
+      document.getElementById('math-feedback').textContent = '';
+
+      // Generate 4 unique choices
+      const choices = new Set([currentAnswer]);
+      while (choices.size < 4) {
+        const offset = (Math.floor(Math.random() * 9) + 1) * (Math.random() > 0.5 ? 1 : -1);
+        const candidate = Math.max(0, currentAnswer + offset);
+        choices.add(candidate);
+      }
+      const shuffled = Array.from(choices).sort(() => Math.random() - 0.5);
+
+      document.getElementById('math-choices').innerHTML = shuffled.map(num => `
+        <button onclick="checkMathAnswer(${num})" class="py-4 rounded-2xl bg-slate-800 hover:bg-indigo-600 border-2 border-slate-700 hover:border-cyan-300 text-2xl font-black text-white cursor-pointer transition active:scale-95">
+          ${num}
+        </button>
+      `).join('');
+    }
+
+    function checkMathAnswer(val) {
+      const fb = document.getElementById('math-feedback');
+      const arena = document.getElementById('math-arena');
+      if (val === currentAnswer) {
+        state.math.score += 10;
+        state.math.streak += 1;
+        const newLevel = Math.floor(state.math.score / 50) + 1;
+        const leveledUp = newLevel > state.math.level;
+        state.math.level = newLevel;
+        saveState();
+        updateMathUI();
+
+        fb.textContent = leveledUp
+          ? `🎉 עלית לשלב ${newLevel}! אלוף החשבון!`
+          : `✅ כל הכבוד! תשובה נכונה (+10 נקודות)`;
+        fb.className = 'text-lg font-black text-emerald-400 anim-pop';
+        spawnConfetti(arena);
+        setTimeout(generateMathQuestion, 900);
+      } else {
+        state.math.streak = 0;
+        saveState();
+        updateMathUI();
+        fb.textContent = `😅 כמעט! התשובה הנכונה הייתה ${currentAnswer}. נסה שוב!`;
+        fb.className = 'text-lg font-black text-rose-400';
+        arena.classList.remove('anim-shake');
+        void arena.offsetWidth;
+        arena.classList.add('anim-shake');
+      }
+    }
+
+    function spawnConfetti(parent) {
+      const colors = ['#38bdf8', '#a855f7', '#fbbf24', '#34d399', '#f43f5e'];
+      for (let i = 0; i < 14; i++) {
+        const dot = document.createElement('div');
+        dot.className = 'confetti-piece';
+        dot.style.backgroundColor = colors[i % colors.length];
+        dot.style.left = `${Math.random() * 90 + 5}%`;
+        dot.style.top = '10px';
+        parent.appendChild(dot);
+        setTimeout(() => dot.remove(), 1100);
+      }
+    }
+
+    // ---------- APP 2: SUPERHERO CREATOR & BATTLE ----------
+    let selectedAvatar = HERO_AVATAR_OPTIONS[0];
+    let selectedColor = HERO_COLOR_OPTIONS[0];
+    let selectedPowers = ['תעופה'];
+    let activeBattleHero = state.heroes[0];
+    let heroHp = 100;
+    let robotHp = 100;
+
+    function renderHeroCreator() {
+      document.getElementById('hero-avatars').innerHTML = HERO_AVATAR_OPTIONS.map(av => `
+        <button type="button" onclick="selectedAvatar='${av}';renderHeroCreator()" class="w-11 h-11 rounded-xl text-2xl flex items-center justify-center border-2 cursor-pointer transition ${selectedAvatar === av ? 'border-pink-400 bg-pink-500/20 scale-110' : 'border-slate-700 bg-slate-900'}">
+          ${av}
+        </button>
+      `).join('');
+
+      document.getElementById('hero-colors').innerHTML = HERO_COLOR_OPTIONS.map(c => `
+        <button type="button" onclick="selectHeroColor('${c.id}')" class="w-9 h-9 rounded-full border-4 cursor-pointer transition ${selectedColor.id === c.id ? 'border-white scale-110' : 'border-slate-800'}" style="background:${c.hex}" title="${c.name}"></button>
+      `).join('');
+
+      document.getElementById('hero-powers').innerHTML = HERO_POWER_OPTIONS.map(p => {
+        const active = selectedPowers.includes(p);
+        return `
+          <button type="button" onclick="toggleHeroPower('${p}')" class="px-3 py-1.5 rounded-xl text-xs font-bold border cursor-pointer transition ${active ? 'bg-purple-600 border-purple-300 text-white' : 'bg-slate-900 border-slate-700 text-slate-300'}">
+            ${p}
+          </button>
+        `;
+      }).join('');
+    }
+
+    function selectHeroColor(id) {
+      selectedColor = HERO_COLOR_OPTIONS.find(c => c.id === id) || HERO_COLOR_OPTIONS[0];
+      renderHeroCreator();
+    }
+
+    function toggleHeroPower(power) {
+      if (selectedPowers.includes(power)) {
+        if (selectedPowers.length > 1) selectedPowers = selectedPowers.filter(p => p !== power);
+      } else {
+        if (selectedPowers.length >= 3) {
+          showToast('אפשר לבחור עד 3 כוחות על לגיבור!', 'gold');
+          return;
+        }
+        selectedPowers.push(power);
+      }
+      renderHeroCreator();
+    }
+
+    function saveHero() {
+      const name = document.getElementById('hero-name-input').value.trim();
+      if (!name) {
+        showToast('תן שם מגניב לגיבור העל שלך!', 'error');
+        return;
+      }
+      const hero = {
+        id: 'h-' + Date.now(),
+        name,
+        avatar: selectedAvatar,
+        color: selectedColor,
+        powers: [...selectedPowers]
+      };
+      state.heroes.unshift(hero);
+      activeBattleHero = hero;
+      saveState();
+      document.getElementById('hero-name-input').value = '';
+      renderSavedHeroes();
+      updateBattleUI();
+      showToast(`🦸‍♂️ "${name}" נשמר בהצלחה ומוכן לקרב!`, 'success');
+    }
+
+    function renderSavedHeroes() {
+      const list = document.getElementById('saved-heroes-list');
+      list.innerHTML = state.heroes.map(h => `
+        <div class="flex items-center justify-between gap-2 p-3 rounded-2xl bg-slate-900/90 border ${activeBattleHero && activeBattleHero.id === h.id ? 'border-amber-400' : 'border-slate-700'}">
+          <div class="flex items-center gap-3 min-w-0">
+            <div class="w-11 h-11 rounded-xl bg-gradient-to-br ${h.color.class} flex items-center justify-center text-2xl shrink-0">
+              ${h.avatar}
+            </div>
+            <div class="min-w-0">
+              <p class="font-black text-white text-sm truncate">${h.name}</p>
+              <p class="text-[11px] text-slate-300 truncate">${h.powers.join(' • ')}</p>
+            </div>
+          </div>
+          <button onclick="pickBattleHero('${h.id}')" class="px-3 py-1.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-bold shrink-0 cursor-pointer">
+            בחר לקרב
+          </button>
+        </div>
+      `).join('');
+    }
+
+    function pickBattleHero(id) {
+      const found = state.heroes.find(h => h.id === id);
+      if (!found) return;
+      activeBattleHero = found;
+      resetBattle();
+      renderSavedHeroes();
+    }
+
+    function updateBattleUI() {
+      if (activeBattleHero) {
+        document.getElementById('battle-hero-icon').textContent = activeBattleHero.avatar;
+        document.getElementById('battle-hero-name').textContent = activeBattleHero.name;
+      }
+      document.getElementById('battle-hero-hp').style.width = `${heroHp}%`;
+      document.getElementById('battle-hero-hp-text').textContent = `${heroHp} / 100`;
+      document.getElementById('battle-robot-hp').style.width = `${robotHp}%`;
+      document.getElementById('battle-robot-hp-text').textContent = `${robotHp} / 100`;
+    }
+
+    function resetBattle() {
+      heroHp = 100;
+      robotHp = 100;
+      document.getElementById('battle-attack-btn').disabled = false;
+      document.getElementById('battle-log').textContent = 'בחר גיבור מהרשימה ולחץ "התקפת כוח!"';
+      updateBattleUI();
+    }
+
+    function attackRobot() {
+      if (heroHp <= 0 || robotHp <= 0) return;
+      const power = activeBattleHero.powers[Math.floor(Math.random() * activeBattleHero.powers.length)];
+      const heroDmg = Math.floor(Math.random() * 20) + 18;
+      robotHp = Math.max(0, robotHp - heroDmg);
+
+      const robotCard = document.getElementById('battle-robot-card');
+      robotCard.classList.remove('anim-shake');
+      void robotCard.offsetWidth;
+      robotCard.classList.add('anim-shake');
+
+      if (robotHp === 0) {
+        updateBattleUI();
+        document.getElementById('battle-log').textContent = `🏆 ניצחון ענק! ${activeBattleHero.name} השתמש ב"${power}" וניצח את רובוט-מגה!`;
+        document.getElementById('battle-attack-btn').disabled = true;
+        showToast(`🎉 כל הכבוד! ${activeBattleHero.name} ניצח בקרב!`, 'gold');
+        return;
+      }
+
+      const robotDmg = Math.floor(Math.random() * 16) + 8;
+      heroHp = Math.max(0, heroHp - robotDmg);
+      updateBattleUI();
+
+      if (heroHp === 0) {
+        document.getElementById('battle-log').textContent = '😅 רובוט-מגה ניצח הפעם! לחץ "קרב חדש" ונסה שוב!';
+        document.getElementById('battle-attack-btn').disabled = true;
+      } else {
+        document.getElementById('battle-log').textContent = `💥 ${activeBattleHero.name} פגע ב-${heroDmg} עם "${power}"! הרובוט החזיר ${robotDmg}.`;
+      }
+    }
+
+    // ---------- APP 4: SPORTS COACH ----------
+    let timerSeconds = 30;
+    let timerInitial = 30;
+    let timerInterval = null;
+
+    function formatTimer(sec) {
+      const m = Math.floor(sec / 60).toString().padStart(2, '0');
+      const s = (sec % 60).toString().padStart(2, '0');
+      return `${m}:${s}`;
+    }
+
+    function selectSportsExercise() {
+      pauseWorkoutTimer();
+      const [name, sec] = document.getElementById('sports-exercise-select').value.split('|');
+      timerInitial = Number(sec);
+      timerSeconds = timerInitial;
+      document.getElementById('timer-exercise-label').textContent = name;
+      document.getElementById('timer-display').textContent = formatTimer(timerSeconds);
+    }
+
+    function startWorkoutTimer() {
+      if (timerInterval) return;
+      if (timerSeconds === 0) timerSeconds = timerInitial;
+      timerInterval = setInterval(() => {
+        timerSeconds -= 1;
+        document.getElementById('timer-display').textContent = formatTimer(timerSeconds);
+        if (timerSeconds <= 0) {
+          pauseWorkoutTimer();
+          showToast('🎉 כל הכבוד! סיימת את התרגיל בהצלחה!', 'gold');
+        }
+      }, 1000);
+    }
+
+    function pauseWorkoutTimer() {
+      if (timerInterval) {
+        clearInterval(timerInterval);
+        timerInterval = null;
+      }
+    }
+
+    function resetWorkoutTimer() {
+      pauseWorkoutTimer();
+      timerSeconds = timerInitial;
+      document.getElementById('timer-display').textContent = formatTimer(timerSeconds);
+    }
+
+    function renderSportsChecklist() {
+      const doneCount = state.sports.filter(s => s.done).length;
+      const pct = Math.round((doneCount / state.sports.length) * 100);
+      document.getElementById('sports-stars-badge').textContent = `⭐ ${doneCount} כוכבים`;
+      document.getElementById('sports-progress-text').textContent = `${doneCount} / ${state.sports.length}`;
+      document.getElementById('sports-progress-bar').style.width = `${pct}%`;
+
+      document.getElementById('sports-checklist').innerHTML = state.sports.map(ex => `
+        <label class="flex items-center justify-between p-3.5 rounded-2xl bg-slate-900/80 border ${ex.done ? 'border-emerald-400/60' : 'border-slate-700'} cursor-pointer transition">
+          <div class="flex items-center gap-3">
+            <input type="checkbox" ${ex.done ? 'checked' : ''} onchange="toggleSportsItem('${ex.id}')" class="w-5 h-5 accent-amber-400 rounded cursor-pointer" />
+            <span class="font-bold ${ex.done ? 'line-through text-emerald-300' : 'text-white'}">${ex.name}</span>
+          </div>
+          <span class="text-xs font-black ${ex.done ? 'text-amber-300' : 'text-slate-500'}">${ex.done ? '⭐ +1' : 'בצע'}</span>
+        </label>
+      `).join('');
+    }
+
+    function toggleSportsItem(id) {
+      const item = state.sports.find(s => s.id === id);
+      if (!item) return;
+      item.done = !item.done;
+      saveState();
+      renderSportsChecklist();
+    }
+
+    // ---------- APP 5: HEALTH TRACKER ----------
+    function renderHealth() {
+      // Water
+      document.getElementById('water-count-text').textContent = `${state.health.water} / 8`;
+      const grid = document.getElementById('water-cups-grid');
+      let cupsHtml = '';
+      for (let i = 1; i <= 8; i++) {
+        const filled = i <= state.health.water;
+        cupsHtml += `
+          <button onclick="setWater(${i})" class="relative h-20 rounded-2xl border-2 overflow-hidden flex items-center justify-center cursor-pointer transition ${filled ? 'border-cyan-300' : 'border-slate-700 bg-slate-900/70'}">
+            <div class="water-fill absolute bottom-0 left-0 right-0" style="height: ${filled ? '100%' : '0%'}"></div>
+            <span class="relative z-10 text-xl font-black ${filled ? 'text-white' : 'text-slate-500'}">${filled ? '💧' : i}</span>
+          </button>
+        `;
+      }
+      grid.innerHTML = cupsHtml;
+
+      // Steps
+      document.getElementById('steps-total').textContent = state.health.steps.toLocaleString('he-IL');
+      const stepPct = Math.min(100, Math.round((state.health.steps / 8000) * 100));
+      document.getElementById('steps-progress-bar').style.width = `${stepPct}%`;
+
+      // Foods
+      document.getElementById('health-food-list').innerHTML = state.health.foods.map(f => `
+        <label class="flex items-center justify-between p-3.5 rounded-2xl bg-slate-900/80 border ${f.done ? 'border-emerald-400/60' : 'border-slate-700'} cursor-pointer transition">
+          <div class="flex items-center gap-2.5">
+            <input type="checkbox" ${f.done ? 'checked' : ''} onchange="toggleHealthFood('${f.id}')" class="w-5 h-5 accent-emerald-400 cursor-pointer" />
+            <span class="text-xl">${f.emoji}</span>
+            <span class="font-bold text-sm ${f.done ? 'line-through text-emerald-300' : 'text-white'}">${f.name}</span>
+          </div>
+          <span class="text-xs font-black ${f.done ? 'text-emerald-300' : 'text-slate-500'}">+10</span>
+        </label>
+      `).join('');
+
+      // Total Health Points
+      const foodPts = state.health.foods.filter(f => f.done).length * 10;
+      const waterPts = state.health.water * 5;
+      const stepPts = Math.floor(state.health.steps / 500) * 5;
+      document.getElementById('health-points-total').textContent = `${foodPts + waterPts + stepPts} נקודות`;
+    }
+
+    function changeWater(delta) {
+      state.health.water = Math.max(0, Math.min(8, state.health.water + delta));
+      saveState();
+      renderHealth();
+    }
+    function setWater(num) {
+      state.health.water = (state.health.water === num) ? num - 1 : num;
+      saveState();
+      renderHealth();
+    }
+    function addSteps(amount) {
+      state.health.steps += amount;
+      saveState();
+      renderHealth();
+      showToast(`👟 נוספו ${amount.toLocaleString('he-IL')} צעדים!`, 'success');
+    }
+    function addCustomSteps() {
+      const val = Number(document.getElementById('custom-steps-input').value);
+      if (!val || val <= 0) return;
+      addSteps(val);
+      document.getElementById('custom-steps-input').value = '';
+    }
+    function toggleHealthFood(id) {
+      const f = state.health.foods.find(x => x.id === id);
+      if (!f) return;
+      f.done = !f.done;
+      saveState();
+      renderHealth();
+    }
+
+    // ---------- INIT ----------
+    window.addEventListener('DOMContentLoaded', () => {
+      updateHeaderStats();
+      updateMathUI();
+      generateMathQuestion();
+      renderHeroCreator();
+      renderSavedHeroes();
+      updateBattleUI();
+      renderSportsChecklist();
+      renderHealth();
+    });
+
+    // Close cart modal on backdrop click
+    document.getElementById('cart-modal').addEventListener('click', function (e) {
+      if (e.target === this) toggleCartModal(false);
+    });
+  </script>
+</body>
+</html>
